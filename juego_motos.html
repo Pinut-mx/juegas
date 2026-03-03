@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Jesus? MotoGP Moving Edition</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Arial Black', Gadget, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #btn-inicio {
+            padding: 25px 60px;
+            font-size: 3rem;
+            background: #ff0000;
+            color: #fff;
+            border: 5px solid #fff;
+            border-radius: 15px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+            transition: transform 0.2s ease;
+            display: none;
+        }
+
+        #loading {
+            color: white;
+            font-size: 1.5rem;
+            z-index: 101;
+        }
+
+        #escenario {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+        }
+
+        .mensaje-central {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            color: #fff;
+            text-shadow: 0 0 15px #f00;
+            text-align: center;
+            z-index: 60;
+            width: 90%;
+            pointer-events: none;
+        }
+
+        .nombre-flotante {
+            position: absolute;
+            font-weight: 900;
+            white-space: nowrap;
+            user-select: none;
+            /* Vibración de motor */
+            animation: vibrar 0.05s infinite alternate;
+        }
+
+        @keyframes vibrar {
+            from { transform: translate(0, 0); }
+            to { transform: translate(2px, 2px); }
+        }
+
+        #player-container {
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading">Calentando neumáticos...</div>
+    <button id="btn-inicio">¿JUEGAS?</button>
+
+    <div id="escenario">
+        <h1 class="mensaje-central">¿JUEGAS AL JUEGO DE LAS MOTOS?</h1>
+    </div>
+
+    <div id="player-container">
+        <div id="player"></div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('btn-inicio');
+        const loading = document.getElementById('loading');
+        const escenario = document.getElementById('escenario');
+        let player;
+        const nombres = [];
+
+        // API de YouTube
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0',
+                width: '0',
+                videoId: '72DMrkE8jks',
+                playerVars: { 'autoplay': 0, 'loop': 1, 'playlist': '72DMrkE8jks' },
+                events: {
+                    'onReady': () => {
+                        loading.style.display = 'none';
+                        btn.style.display = 'block';
+                    }
+                }
+            });
+        }
+
+        const sonidosMotos = [
+            'https://actions.google.com/sounds/v1/transportation/motorcycle_revving.ogg',
+            'https://actions.google.com/sounds/v1/transportation/motorcycle_drive_by.ogg'
+        ];
+
+        btn.addEventListener('click', () => {
+            btn.style.display = 'none';
+            escenario.style.display = 'block';
+            
+            if (player && player.playVideo) player.playVideo();
+
+            // Crear 80 nombres con movimiento
+            for (let i = 0; i < 80; i++) {
+                crearNombre();
+            }
+
+            // Iniciar bucle de animación
+            requestAnimationFrame(moverNombres);
+
+            // Sonidos de motos
+            setInterval(() => {
+                const s = new Audio(sonidosMotos[Math.floor(Math.random() * sonidosMotos.length)]);
+                s.volume = 0.3;
+                s.play();
+            }, 500);
+        });
+
+        function crearNombre() {
+            const span = document.createElement('span');
+            span.innerText = 'Jesus?';
+            span.className = 'nombre-flotante';
+            
+            const size = Math.floor(Math.random() * 50) + 20;
+            span.style.fontSize = size + 'px';
+            
+            const colores = ['#ffffff', '#ff0000', '#aaaaaa', '#ff5555', '#cc0000'];
+            span.style.color = colores[Math.floor(Math.random() * colores.length)];
+            
+            // Datos lógicos para el movimiento
+            const nombreObj = {
+                el: span,
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                dx: (Math.random() - 0.5) * 8, // Velocidad X
+                dy: (Math.random() - 0.5) * 8, // Velocidad Y
+                rot: Math.random() * 360
+            };
+
+            span.style.left = nombreObj.x + 'px';
+            span.style.top = nombreObj.y + 'px';
+            span.style.transform = `rotate(${nombreObj.rot}deg)`;
+
+            escenario.appendChild(span);
+            nombres.push(nombreObj);
+        }
+
+        function moverNombres() {
+            nombres.forEach(n => {
+                n.x += n.dx;
+                n.y += n.dy;
+
+                // Rebotar en bordes
+                if (n.x <= 0 || n.x >= window.innerWidth - 100) n.dx *= -1;
+                if (n.y <= 0 || n.y >= window.innerHeight - 50) n.dy *= -1;
+
+                n.el.style.left = n.x + 'px';
+                n.el.style.top = n.y + 'px';
+                n.el.style.transform = `rotate(${n.rot}deg)`;
+            });
+
+            requestAnimationFrame(moverNombres);
+        }
+    </script>
+</body>
+</html>
